@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""BagFinder test harness, for Supreet and for Claude.
+
+./check                       run all tests
+./check tests/test_embed.py   run one test file
+./check --status              show the last result, without running anything
+"""
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+RESULT = ROOT / ".check/last.json"
+
+
+def fingerprint():
+    """A short code that changes whenever the code or the tests change."""
+    digest = hashlib.sha256()
+    for folder in ("src", "tests"):
+        for path in sorted((ROOT / folder).rglob("*.py")):
+            digest.update(str(path.relative_to(ROOT)).encode() + path.read_bytes())
+    return digest.hexdigest()[:12]
+
+
+def status():
+    if not RESULT.exists():
+        return "NOT RUN: nobody has run ./check yet."
+    last = json.loads(RESULT.read_text())
+    word = "PASSED" if last["passed"] else "FAILED"
+    if last["code"] != fingerprint():
+        word = f"OUT OF DATE (was {word}): code or tests changed since this run"
+    return f"{word}\nRun by {last['by']}: {last['when']}\nCommand: ./check {' '.join(last['args'])}\n\n{last['output'][-3000:]}"
+
+
+def run(args):
+    before = fingerprint()
+    process = subprocess.Popen(["uv", "run", "pytest", "-v", *args], cwd=ROOT, text=True,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    output = ""
+    for line in process.stdout:
+        print(line, end="", flush=True)
+        output += line
+    passed = process.wait() == 0
+    RESULT.parent.mkdir(exist_ok=True)
+    RESULT.write_text(json.dumps({"passed": passed, "when": f"{datetime.now():%Y-%m-%d %H:%M}",
+                                  "by": "Claude" if os.environ.get("CLAUDECODE") else "Supreet",
+                                  "args": args, "code": before, "output": output}))
+    print("\nRESULT:", "PASSED" if passed else "FAILED", "(saved)")
+    return 0 if passed else 1
+
+
+if sys.argv[1:] == ["--status"]:
+    print(status())
+else:
+    sys.exit(run(sys.argv[1:]))
