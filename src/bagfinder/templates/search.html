@@ -6,7 +6,7 @@
   <p class="note">Give a photo, a description, or both. We search all stations at once.</p>
   <label>Photo of your bag <input type="file" name="photo" accept="image/*,.heic,.heif"></label>
   <label>Description, in German or English
-    <textarea name="text" rows="3" maxlength="500" placeholder="Colour, type of bag, special details. Example: dunkelblauer Rucksack mit hellblauen Schmetterlingen">{{ text or '' }}</textarea>
+    <textarea name="text" rows="3" maxlength="230" placeholder="Colour, type of bag, special details. Example: dunkelblauer Rucksack mit hellblauen Schmetterlingen">{{ text or '' }}</textarea>
   </label>
   <label>Date you lost it <input type="date" name="lost_on" value="{{ lost_on or '' }}" max="{{ today }}" required></label>
   <button>Search</button>

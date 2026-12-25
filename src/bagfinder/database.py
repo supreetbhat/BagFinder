@@ -13,11 +13,13 @@ from io import BytesIO
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 from bagfinder.embed import embed_image, load_image
 
 DOMAIN = "bagfinder.example"
 MAX_PHOTOS = 5
+PHOTO_TYPES = ["JPEG", "PNG", "WEBP", "HEIF"]  # anything else is refused before it is decoded
 EMBEDDING_SIZE = 768
 LOGIN_HOURS = 12
 
@@ -137,6 +139,7 @@ def end_login(db, key: str | None) -> None:
 def open_upload(upload: bytes):
     """Turn an uploaded file into a picture, or say clearly that it is not a photo."""
     try:
+        Image.open(BytesIO(upload), formats=PHOTO_TYPES).close()
         return load_image(BytesIO(upload))
     except Exception:  # Pillow raises many different errors for broken files
         raise ValueError("One of the files is not a photo we can open") from None

@@ -6,5 +6,5 @@ __pycache__/
 *.db
 data/
 coach.md
-.claude/coach.lock
+.claude/
 .check/
