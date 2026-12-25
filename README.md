@@ -10,7 +10,7 @@ Find a lost bag across all train stations with a photo, a description in German 
 
 *Click to play the video (30 seconds, made with AI to show the idea). The real app looks like this:*
 
-<img src="docs/search.png" alt="A German search for a black backpack with orange zips finds the right bag first" width="560">
+<img src="docs/search.png" alt="A German search for a silver handbag with a chain shows only the matching bag" width="560">
 
 ## The problem
 
