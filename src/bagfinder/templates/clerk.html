@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ clerk.station }} - BagFinder{% endblock %}
+{% block content %}
+<header>
+  <h1>{{ clerk.station }}</h1>
+  <form method="post" action="/clerk/logout"><button class="quiet">Log out</button></form>
+</header>
+
+<form class="box" method="post" action="/clerk/bags" enctype="multipart/form-data"
+      onsubmit="const b = this.querySelector('button'); b.disabled = true; b.textContent = 'Saving...'">
+  <h2>Add a found bag</h2>
+  <p class="note">Photograph only the outside of the bag, never the contents.</p>
+  <label>Photos (1 to {{ max_photos }}) <input type="file" name="photos" accept="image/*,.heic,.heif" multiple required></label>
+  <button>Add bag</button>
+</form>
+
+<section class="box">
+  <h2>Bags waiting here ({{ bags|length }})</h2>
+  {% for bag in bags %}
+  <div class="bag">
+    <img src="/photos/{{ bag.file }}" alt="Bag {{ bag.id }}">
+    <div><strong>Bag {{ bag.id }}</strong><br>Found on {{ bag.found_on }}</div>
+    <form method="post" action="/clerk/bags/{{ bag.id }}/returned"
+          onsubmit="return confirm('Mark bag {{ bag.id }} as returned? It will disappear from the search.')">
+      <button class="quiet">Mark returned</button>
+    </form>
+  </div>
+  {% else %}
+  <p class="note">No bags yet.</p>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}BagFinder{% endblock %}</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0 auto; max-width: 760px; padding: 24px 16px; font: 16px/1.5 system-ui, sans-serif; color: #1d2733; background: #f5f6f8; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+    h1 { font-size: 24px; margin: 0; }
+    h2 { font-size: 18px; margin: 0 0 12px; }
+    .box { background: #fff; border: 1px solid #d9dee5; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+    label { display: block; font-weight: 600; margin-bottom: 12px; }
+    input, textarea { display: block; width: 100%; margin-top: 4px; padding: 10px; font: inherit; border: 1px solid #8793a3; border-radius: 6px; background: #fff; }
+    button { padding: 10px 16px; font: inherit; font-weight: 600; color: #fff; background: #1f5fa8; border: 1px solid #1f5fa8; border-radius: 6px; cursor: pointer; }
+    button.quiet { color: #1f5fa8; background: #fff; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .error { background: #fdecea; border: 1px solid #c4372b; color: #8c1d14; border-radius: 6px; padding: 10px 14px; margin-bottom: 20px; }
+    .note { color: #526070; margin: 0 0 12px; }
+    .bag { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid #d9dee5; }
+    .bag img { width: 88px; height: 88px; object-fit: contain; background: #eef0f3; border-radius: 6px; }
+    .bag div { flex: 1; }
+  </style>
+</head>
+<body>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% block content %}{% endblock %}
+</body>
+</html>

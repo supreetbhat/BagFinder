@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Clerk login - BagFinder{% endblock %}
+{% block content %}
+<header><h1>Clerk login</h1></header>
+<form class="box" method="post" action="/clerk/login">
+  <label>Email <input type="text" inputmode="email" autocapitalize="none" name="email" value="{{ email or '' }}" autocomplete="username" required></label>
+  <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+  <button>Log in</button>
+</form>
+{% endblock %}

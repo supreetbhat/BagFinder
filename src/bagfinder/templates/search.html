@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Find your bag - BagFinder{% endblock %}
+{% block content %}
+<header><h1>Find your lost bag</h1></header>
+<form class="box" method="post" action="/" enctype="multipart/form-data">
+  <p class="note">Give a photo, a description, or both. We search all stations at once.</p>
+  <label>Photo of your bag <input type="file" name="photo" accept="image/*,.heic,.heif"></label>
+  <label>Description, in German or English
+    <textarea name="text" rows="3" maxlength="500" placeholder="Colour, type of bag, special details. Example: dunkelblauer Rucksack mit hellblauen Schmetterlingen">{{ text or '' }}</textarea>
+  </label>
+  <label>Date you lost it <input type="date" name="lost_on" value="{{ lost_on or '' }}" max="{{ today }}" required></label>
+  <button>Search</button>
+</form>
+
+{% if bags is defined %}
+<section class="box">
+  {% if bags %}
+  <h2>Possible matches</h2>
+  <p class="note">One of these might be your bag. To collect it, go to the station and bring proof that it is yours.</p>
+  {% for bag in bags %}
+  <div class="bag">
+    <a href="/photos/{{ bag.file }}"><img src="/photos/{{ bag.file }}" alt="Bag {{ bag.id }}, open larger photo"></a>
+    <div><strong>{{ bag.station }}</strong><br>Bag {{ bag.id }}, found on {{ bag.found_on }}</div>
+  </div>
+  {% endfor %}
+  {% else %}
+  <h2>No bags found yet</h2>
+  <p class="note">No station has a bag that was handed in since then. Please try again in a few days.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,65 @@
+{
+  "about": "English written by Supreet from the photo, typos kept. German translated by Claude, not written by a German passenger.",
+  "bags": [
+    {
+      "number": 1,
+      "bag": "backpack_353_37567_70711",
+      "english": "a dark blue backpack wirh skyble butterflys on it",
+      "german": "ein dunkelblauer Rucksack mit himmelblauen Schmetterlingen drauf"
+    },
+    {
+      "number": 2,
+      "bag": "suitcase_50_2993_9132",
+      "english": "a dark green suitcase medium size not plastic and have a tic tak loc in frunt",
+      "german": "ein dunkelgrüner Koffer mittelgroß nicht aus Plastik und hat vorne einen Klickverschluss"
+    },
+    {
+      "number": 3,
+      "bag": "backpack_252_27056_54510",
+      "english": "a cream color backpack have a torn design on the above or near yip ,",
+      "german": "ein cremefarbener Rucksack mit einem zerrissenen Design oben oder beim Reißverschluss"
+    },
+    {
+      "number": 4,
+      "bag": "backpack_373_41791_83435",
+      "english": "a dark blue more like dark royal blue with one sideyip in the frunt vertical yip and black in the base of bag and small size",
+      "german": "ein dunkelblauer eher dunkles Königsblau mit einem seitlichen Reißverschluss vorne senkrecht und schwarz am Boden der Tasche und klein"
+    },
+    {
+      "number": 5,
+      "bag": "handbag_397_50366_98864",
+      "english": "a dark pink ladies handbag with lighpink straps on the bag",
+      "german": "eine dunkelrosa Damenhandtasche mit hellrosa Riemen an der Tasche"
+    },
+    {
+      "number": 6,
+      "bag": "backpack_169_18389_34746",
+      "english": "black bagpack with 2 horizontal red stripes in frunt",
+      "german": "schwarzer Rucksack mit 2 waagerechten roten Streifen vorne"
+    },
+    {
+      "number": 7,
+      "bag": "backpack_187_20223_38927",
+      "english": "pink bagpck with black handle and black and silver ziplines",
+      "german": "pinker Rucksack mit schwarzem Griff und schwarz-silbernen Reißverschlüssen"
+    },
+    {
+      "number": 8,
+      "bag": "suitcase_372_41039_81724",
+      "english": "black rectangular suitcase not a luggage bag",
+      "german": "schwarzer rechteckiger Koffer kein Reisegepäck"
+    },
+    {
+      "number": 9,
+      "bag": "handbag_396_49592_97739",
+      "english": "dark brownmxed red handbag with pink patch in frunt and pink zippers and pink handles",
+      "german": "dunkelbraune mit Rot gemischte Handtasche mit pinkem Fleck vorne und pinken Reißverschlüssen und pinken Griffen"
+    },
+    {
+      "number": 10,
+      "bag": "backpack_208_21999_45016",
+      "english": "brown bag with semi transperent lid aat teh top and has a plastic  circular tub like structure in the frunt and the bag has black color in the side",
+      "german": "braune Tasche mit halb durchsichtigem Deckel oben und hat vorne ein rundes wannenartiges Teil aus Plastik und die Tasche ist an der Seite schwarz"
+    }
+  ]
+}
