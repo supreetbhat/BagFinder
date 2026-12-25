@@ -88,6 +88,6 @@ I designed the architecture and the database: clerks tied to a station, bags, ph
 ## 12. Only close matches
 **Decision:** show only bags that score close to the best one, at most 5 (Supreet, 2026-12-25).
 
-**Why:** with few bags in the system, the page always filled 5 places with bags that look nothing like the search.
+**Why (my words):** there are only a few bags in the cloud and we select the top 5, so it was showing 5 bags for every search.
 
 **Price:** in our tests, 1 of 20 searches with photo and text lost the right bag. Photo search fell from 95.2% to 95.1%.
