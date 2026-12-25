@@ -19,6 +19,7 @@ from bagfinder.embed import embed_image, load_image
 
 DOMAIN = "bagfinder.example"
 MAX_PHOTOS = 5
+MAX_PIXELS = 50_000_000  # 50 megapixels, so a few huge photos cannot fill the memory
 PHOTO_TYPES = ["JPEG", "PNG", "WEBP", "HEIF"]  # anything else is refused before it is decoded
 EMBEDDING_SIZE = 768
 LOGIN_HOURS = 12
@@ -139,10 +140,18 @@ def end_login(db, key: str | None) -> None:
 def open_upload(upload: bytes):
     """Turn an uploaded file into a picture, or say clearly that it is not a photo."""
     try:
-        Image.open(BytesIO(upload), formats=PHOTO_TYPES).close()
-        return load_image(BytesIO(upload))
+        with Image.open(BytesIO(upload), formats=PHOTO_TYPES) as image:
+            pixels = image.width * image.height  # known before the photo is decoded
     except Exception:  # Pillow raises many different errors for broken files
         raise ValueError("One of the files is not a photo we can open") from None
+    if pixels > MAX_PIXELS:
+        raise ValueError("One of the photos is larger than 50 megapixels")
+    try:
+        image = load_image(BytesIO(upload))
+    except Exception:
+        raise ValueError("One of the files is not a photo we can open") from None
+    image.thumbnail((1600, 1600))
+    return image
 
 
 def add_bag(db, clerk, uploads: list[bytes], folder, found_on: date | None = None) -> int:
@@ -166,7 +175,6 @@ def add_bag(db, clerk, uploads: list[bytes], folder, found_on: date | None = Non
                 # A new JPEG opens in every browser and drops hidden data such as the GPS position.
                 path = folder / f"{secrets.token_hex(16)}.jpg"
                 saved.append(path)
-                image.thumbnail((1600, 1600))
                 image.info.clear()
                 image.save(path, "JPEG", quality=90)
                 vector = np.asarray(embed_image(path), dtype=np.float32)

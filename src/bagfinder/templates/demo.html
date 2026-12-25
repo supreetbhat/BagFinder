@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}BagFinder demo{% endblock %}
+{% block content %}
+<header><h1>BagFinder: find a lost bag across all stations</h1></header>
+<div class="choices">
+  <form class="box" method="post" action="/demo">
+    <input type="hidden" name="role" value="clerk">
+    <h2>1. Someone hands in a bag</h2>
+    <p class="note">Take a photo of any bag near you and add it as the clerk at {{ station }}.</p>
+    <button>I'm a clerk at {{ station }}</button>
+  </form>
+  <form class="box" method="post" action="/demo">
+    <input type="hidden" name="role" value="passenger">
+    <h2>2. The owner searches for it</h2>
+    <p class="note">Search with another photo, or describe the bag in German or English.</p>
+    <button>I lost a bag</button>
+  </form>
+</div>
+<p class="note">No sign-up. A few bags are already waiting at several stations, so you can also start with a search.
+  <a href="https://github.com/supreetbhat/BagFinder">How it was built</a></p>
+{% endblock %}

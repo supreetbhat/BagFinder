@@ -3,7 +3,7 @@
 {% block content %}
 <header>
   <h1>{{ clerk.station }}</h1>
-  <form method="post" action="/clerk/logout"><button class="quiet">Log out</button></form>
+  {% if not demo_mode() %}<form method="post" action="/clerk/logout"><button class="quiet">Log out</button></form>{% endif %}
 </header>
 
 <form class="box" method="post" action="/clerk/bags" enctype="multipart/form-data"

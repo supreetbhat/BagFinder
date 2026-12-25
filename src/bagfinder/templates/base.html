@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if demo_mode() %}<meta name="robots" content="noindex">{% endif %}
   <title>{% block title %}BagFinder{% endblock %}</title>
   <style>
     :root { color-scheme: light; }
@@ -19,12 +20,23 @@
     button:disabled { opacity: .6; cursor: wait; }
     .error { background: #fdecea; border: 1px solid #c4372b; color: #8c1d14; border-radius: 6px; padding: 10px 14px; margin-bottom: 20px; }
     .note { color: #526070; margin: 0 0 12px; }
+    nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 8px; font-weight: 600; }
+    a { color: #1f5fa8; }
+    .demo { font-size: 14px; color: #526070; border-bottom: 1px solid #d9dee5; padding-bottom: 12px; margin-bottom: 24px; }
+    .demo p { margin: 0; }
+    .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
     .bag { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid #d9dee5; }
     .bag img { width: 88px; height: 88px; object-fit: contain; background: #eef0f3; border-radius: 6px; }
     .bag div { flex: 1; }
   </style>
 </head>
 <body>
+  {% if demo_mode() %}
+  <div class="demo">
+    <nav><a href="/demo">Demo start</a><a href="/">Passenger</a><a href="/clerk">Clerk</a></nav>
+    <p>This is a demo, not a real lost and found. Please do not upload people, bag contents or personal details. Only you can see your uploads, and they end after 1 hour.</p>
+  </div>
+  {% endif %}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   {% block content %}{% endblock %}
 </body>
