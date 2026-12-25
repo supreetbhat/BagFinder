@@ -142,3 +142,18 @@ The other way round, all three were also in place 1. The website gave the same f
 search took 0.64 s, slower than before because phone photos are much larger.
 
 **Limits:** only 3 items, and both photos show the same side of the item. German descriptions of them are not tested yet.
+
+## 2026-12-25: show only close matches
+
+The page always showed 5 bags, even bad ones. Now a bag is shown only if its score is close to the best score. SigLIP 2, normal photos.
+
+| Search | Shown if within | Right bag shown before | Right bag shown now | Bags shown on average |
+|---|---|---|---|---|
+| Photo (1,500 searches) | 0.10 | 95.2% | 95.1% | 4.3 |
+| Text (20 searches: 10 bags, 2 languages) | 0.05 | 70% | 70% | 5.0 |
+| Photo + 2 x text (same 20) | 0.20 | 100% | 95% | 4.7 |
+
+With only 18 different bags, as in the demo, the three real photos now show 1 bag each instead of 5.
+
+**Limits:** the gaps were chosen on these same searches, and 20 searches are very few. A bag that was never handed in still gets a "possible match":
+among 500 bags the best wrong bag typically scores 0.88, higher than some right ones, so a fixed minimum score would not work.

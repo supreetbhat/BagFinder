@@ -22,6 +22,7 @@ A clerk at any station adds a found bag. A passenger searches all stations at on
 ## Rules
 - Only bags found from 1 day before the lost date onwards are searched. The extra day forgives a small mistake.
 - A bag's score is its best photo score (the maximum).
+- Only bags that score close to the best one are shown, so a clear match is not followed by unrelated bags. Never more than 5.
 - Each bag appears once in the results, however many photos it has.
 - The system never asks for, stores or shows bag contents.
 - The search photo is not saved.

@@ -39,7 +39,7 @@ How often the right bag is in the top 5. The search photo is never one of the st
 
 Among 500 bags, the slowest search took 0.22 seconds with small test photos and 0.64 seconds with large phone photos, on an M4 Pro. All measurements are in [results.md](results.md).
 
-**Did it reach my target?** I wanted the right bag in the top 5 for at least 80% of searches. Photo search does, with 95.2%. It falls to 75.8% when the background is removed, and text alone finds 7 of 10, so those two are not there yet.
+**Did it reach my target?** I wanted the right bag in the top 5 for at least 80% of searches. Photo search does, with 95.2% (95.1% in the app, which hides weak matches). It falls to 75.8% when the background is removed, and text alone finds 7 of 10, so those two are not there yet.
 
 **How far to trust these numbers**
 - All photos of a test bag come from one video, so the background helps. That is why I also tested without it. Real passenger photos will probably do worse than 95.2%.

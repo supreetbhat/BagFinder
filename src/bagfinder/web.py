@@ -18,10 +18,13 @@ from fastapi.templating import Jinja2Templates
 
 from bagfinder import database, demo
 from bagfinder.embed import embed_image, embed_text, load_model
-from bagfinder.search import rank_bags
+from bagfinder.search import close_matches, rank_bags
 
 MAX_FILE_MB = 20  # more than a normal phone photo
 MAX_FILE_SIZE = MAX_FILE_MB * 1024 * 1024
+# How far below the best bag a bag may score and still be shown. Each kind of search has its own
+# range of scores, so each has its own limit (measured in results.md).
+PHOTO_GAP, TEXT_GAP, BOTH_GAP = 0.10, 0.05, 0.20
 MAX_TEXT = 230  # the model reads only 64 word pieces, which is about this many letters
 COOKIE = "clerk_key"
 TEXT_WEIGHT = 2  # photo scores vary about twice as much between bags as text scores (results.md)
@@ -157,7 +160,9 @@ def search(request: Request, db: Db, photo: Annotated[UploadFile | str | None, F
         vectors, bag_ids = database.photos_to_search(db, day)
     except ValueError as error:
         return pages.TemplateResponse(request, "search.html", {**shown, "error": str(error)}, status_code=400)
-    bags = [database.bag_details(db, bag) for bag, _ in rank_bags(vector, vectors, bag_ids)]
+    gap = BOTH_GAP if has_photo and text else PHOTO_GAP if has_photo else TEXT_GAP
+    matches = close_matches(rank_bags(vector, vectors, bag_ids), gap)
+    bags = [database.bag_details(db, bag) for bag, _ in matches]
     return pages.TemplateResponse(request, "search.html", {**shown, "bags": bags})
 
 
