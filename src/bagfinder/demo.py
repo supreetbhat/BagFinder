@@ -21,7 +21,9 @@ COOKIE = "demo_visitor"
 STATION = "Köln Hbf"
 MINUTES = 60
 IDLE_MINUTES = 15  # when the demo is full, a visitor who did nothing for this long gives up their place
+UNUSED_SECONDS = 60  # a place that was taken but never used, for example by a script, is free much sooner
 MAX_VISITORS = 50
+MAX_STORED_MB = 500  # all uploads together: on Cloud Run files live in memory
 MAX_ADDED_BAGS = 10
 MAX_PHOTOS = 3
 MAX_FILE_MB = 10  # 3 x 10 MB stays below Cloud Run's limit of 32 MB per request
@@ -33,6 +35,13 @@ class Visit:
     folder: Path
     started: float
     last_seen: float
+    used: bool = False  # has the visitor opened a page after starting?
+    requests: int = 0  # requests running right now
+    over: bool = False
+
+    def quiet_for_too_long(self, now: float) -> bool:
+        limit = IDLE_MINUTES * 60 if self.used else UNUSED_SECONDS
+        return now - self.last_seen >= limit
 
 
 visits: dict[str, Visit] = {}
@@ -81,7 +90,16 @@ def stop() -> None:
 
 
 def _remove(key: str) -> None:
-    shutil.rmtree(visits.pop(key).folder, ignore_errors=True)
+    """Close a copy at once. If a request is still using it, that request deletes it when it is done."""
+    visit = visits.pop(key)
+    visit.over = True
+    if visit.requests == 0:
+        shutil.rmtree(visit.folder, ignore_errors=True)
+
+
+def remove_ended() -> None:
+    with lock:
+        _remove_ended()
 
 
 def _remove_ended() -> None:
@@ -96,8 +114,8 @@ def start_visit() -> str:
         _remove_ended()
         now = time.time()
         if len(visits) >= MAX_VISITORS:
-            quiet = min(visits, key=lambda key: visits[key].last_seen)
-            if now - visits[quiet].last_seen < IDLE_MINUTES * 60:
+            quiet = next((key for key, visit in visits.items() if visit.quiet_for_too_long(now)), None)
+            if quiet is None:
                 raise ValueError("The demo is busy. Please try again in a few minutes")
             _remove(quiet)
         folder = root / secrets.token_hex(16)
@@ -117,15 +135,35 @@ def start_visit() -> str:
         return key
 
 
-def folder_of(key: str | None) -> Path | None:
-    """The visitor's own folder, or None if the visit is unknown or over."""
+def is_visiting(key: str | None) -> bool:
+    with lock:
+        _remove_ended()
+        return (key or "") in visits
+
+
+def enter(key: str | None) -> Visit | None:
+    """Start using a visitor's copy, or None if the visit is unknown or over. Call leave() afterwards."""
     with lock:
         _remove_ended()
         visit = visits.get(key or "")
-        if visit is None:
-            return None
-        visit.last_seen = time.time()
-        return visit.folder
+        if visit:
+            visit.last_seen = time.time()
+            visit.used = True
+            visit.requests += 1
+        return visit
+
+
+def leave(visit: Visit) -> None:
+    with lock:
+        visit.requests -= 1
+        if visit.over and visit.requests == 0:
+            shutil.rmtree(visit.folder, ignore_errors=True)
+
+
+def stored_mb() -> float:
+    """Size of all uploads. The shared starting photos are links and hardly take space, so they do not count."""
+    sizes = (file.stat() for file in root.glob("*/photos/*.jpg"))
+    return sum(info.st_size for info in sizes if info.st_nlink == 1) / 1024**2
 
 
 def lost_date() -> date | None:
@@ -141,3 +179,6 @@ def check_room_for_a_bag(db) -> None:
     added = db.execute("SELECT count(*) FROM bags").fetchone()[0] - len(starting_bags())
     if added >= MAX_ADDED_BAGS:
         raise ValueError(f"The demo allows {MAX_ADDED_BAGS} added bags per visitor")
+    with lock:  # so that no copy is deleted while we count
+        if stored_mb() >= MAX_STORED_MB:
+            raise ValueError("The demo is busy and cannot store more photos. Please try again later")

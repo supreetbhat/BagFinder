@@ -12,6 +12,7 @@ from threading import Lock
 from typing import Annotated
 
 from fastapi import Cookie, Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import Path as UrlPath
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
@@ -21,6 +22,7 @@ from bagfinder.search import rank_bags
 
 MAX_FILE_MB = 20  # more than a normal phone photo
 MAX_FILE_SIZE = MAX_FILE_MB * 1024 * 1024
+MAX_TEXT = 230  # the model reads only 64 word pieces, which is about this many letters
 COOKIE = "clerk_key"
 TEXT_WEIGHT = 2  # photo scores vary about twice as much between bags as text scores (results.md)
 model_lock = Lock()  # the model handles one bag at a time
@@ -38,6 +40,7 @@ async def lifespan(app):
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 pages = Jinja2Templates(directory=Path(__file__).parent / "templates")
 pages.env.globals["demo_mode"] = demo.is_on
+pages.env.globals["max_text"] = MAX_TEXT
 
 
 def data_folder() -> Path:
@@ -46,14 +49,18 @@ def data_folder() -> Path:
     return folder
 
 
-def current_folder(visitor: Annotated[str | None, Cookie(alias=demo.COOKIE)] = None) -> Path:
+def current_folder(visitor: Annotated[str | None, Cookie(alias=demo.COOKIE)] = None):
     """Normally one folder for everybody. In the demo every visitor has their own."""
     if not demo.is_on():
-        return data_folder()
-    folder = demo.folder_of(visitor)
-    if folder is None:
+        yield data_folder()
+        return
+    visit = demo.enter(visitor)
+    if visit is None:
         raise HTTPException(303, headers={"Location": "/demo"})
-    return folder
+    try:
+        yield visit.folder
+    finally:
+        demo.leave(visit)
 
 
 Folder = Annotated[Path, Depends(current_folder)]
@@ -135,12 +142,14 @@ def search_page(request: Request, folder: Folder):
 @app.post("/")
 def search(request: Request, db: Db, photo: Annotated[UploadFile | str | None, File()] = None,
            text: Annotated[str, Form()] = "", lost_on: Annotated[str, Form()] = ""):
-    text = text.strip()
-    shown = {"today": date.today(), "text": text, "lost_on": lost_on}
+    text = text.strip().replace("\r\n", "\n")  # browsers send every new line as two characters
+    shown = {"today": date.today(), "text": text[:MAX_TEXT], "lost_on": lost_on}
     has_photo = photo is not None and not isinstance(photo, str) and bool(photo.filename)
     try:
         if not has_photo and not text:
             raise ValueError("Please describe your bag")
+        if len(text) > MAX_TEXT:
+            raise ValueError(f"Please describe your bag in at most {MAX_TEXT} characters")
         day = read_lost_date(lost_on)
         if has_photo and too_large(photo.size):
             raise ValueError(too_large_message())
@@ -208,7 +217,8 @@ def add_bag(request: Request, db: Db, clerk: Clerk, folder: Folder, photos: Anno
 
 
 @app.post("/clerk/bags/{bag_id}/returned")
-def mark_returned(request: Request, db: Db, clerk: Clerk, bag_id: int):
+def mark_returned(request: Request, db: Db, clerk: Clerk,
+                  bag_id: Annotated[int, UrlPath(ge=1, lt=2**63)]):  # the largest number SQLite can store
     try:
         database.mark_returned(db, clerk, bag_id)
     except ValueError as error:
@@ -230,6 +240,7 @@ def show_photo(db: Db, folder: Folder, file: str):
 def demo_page(request: Request):
     if not demo.is_on():
         raise HTTPException(404)
+    demo.remove_ended()
     return pages.TemplateResponse(request, "demo.html", {"station": demo.STATION})
 
 
@@ -239,7 +250,7 @@ def start_demo(request: Request, role: Annotated[str, Form()] = "passenger",
     if not demo.is_on():
         raise HTTPException(404)
     response = RedirectResponse("/clerk" if role == "clerk" else "/", 303)
-    if demo.folder_of(visitor) is None:  # changing sides keeps your copy
+    if not demo.is_visiting(visitor):  # changing sides keeps your copy
         try:
             key = demo.start_visit()
         except ValueError as error:

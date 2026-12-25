@@ -10,7 +10,6 @@ dependencies = [
     "pillow-heif>=1.9.0",
     "protobuf>=7.37.1",
     "python-multipart>=0.0.37",
-    "sentence-transformers>=6.3.0",
     "sentencepiece>=0.2.3",
     "torch>=2.16.0",
     "transformers>=5.27.1",
@@ -20,6 +19,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "sentence-transformers>=6.3.0",
 ]
 
 [build-system]

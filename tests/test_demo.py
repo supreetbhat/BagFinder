@@ -213,3 +213,60 @@ def test_all_starting_bags_are_complete_and_credited():
     for bag in bags:
         assert bag["photo by"] and bag["licence"] and 0 <= bag["days_ago"] <= 7
         assert all((folder / name).exists() for name in bag["photos"])
+
+
+# --- Problems found in the review before going online ---
+
+def test_copy_that_ends_during_an_upload_is_deleted_afterwards(demo_on, monkeypatch, clock):
+    client = visitor()
+    folder = next(iter(demo.visits.values())).folder
+
+    def slow_model(path):
+        clock[0] += demo.MINUTES * 60  # the hour ends while the model is working
+        TestClient(web.app).get("/demo")  # and somebody else's visit triggers the cleaning
+        assert folder.exists()
+        return np.ones(768, dtype=np.float32)
+
+    monkeypatch.setattr(database, "embed_image", slow_model)
+    answer = add(client, photo())
+    assert answer.url.path == "/demo" and answer.status_code == 200
+    assert not folder.exists()
+
+
+def test_opening_the_demo_page_deletes_ended_copies(demo_on, clock):
+    visitor()
+    folder = next(iter(demo.visits.values())).folder
+    clock[0] += demo.MINUTES * 60
+    TestClient(web.app).get("/demo")
+    assert not folder.exists()
+
+
+def test_all_uploads_together_are_limited(demo_on, monkeypatch):
+    first, second = visitor(), visitor()
+    assert demo.stored_mb() == 0  # starting photos do not count
+    add(first, photo())
+    assert demo.stored_mb() > 0
+    monkeypatch.setattr(demo, "MAX_STORED_MB", demo.stored_mb())
+    answer = add(second, photo())
+    assert answer.status_code == 400 and "cannot store more photos" in answer.text
+
+
+def test_places_taken_by_a_script_are_free_after_a_minute(demo_on, monkeypatch, clock):
+    monkeypatch.setattr(demo, "MAX_VISITORS", 2)
+    person = visitor()
+    TestClient(web.app).post("/demo", follow_redirects=False)  # takes a place and never comes back
+    clock[0] += demo.UNUSED_SECONDS
+    assert visitor().get("/clerk").url.path == "/clerk"
+    assert person.get("/clerk").url.path == "/clerk"
+
+
+@pytest.mark.parametrize("text, status", [("a" * 230, 200), ("a\r\n" * 115, 200), ("a" * 231, 400), ("a" * 500_000, 400)])
+def test_length_of_the_description_is_checked_on_the_server(demo_on, monkeypatch, text, status):
+    monkeypatch.setattr(web, "embed_text", lambda text: np.ones(768, dtype=np.float32))
+    answer = visitor("passenger").post("/", data={"text": text, "lost_on": str(TODAY)}, files={"photo": ("", b"")})
+    assert answer.status_code == status and len(answer.text) < 20_000
+
+
+@pytest.mark.parametrize("number", ["0", "-1", "99999999999999999999", "abc"])
+def test_impossible_bag_numbers_do_not_crash(demo_on, number):
+    assert visitor().post(f"/clerk/bags/{number}/returned").status_code == 422

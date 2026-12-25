@@ -1,0 +1,9 @@
+# Only what the demo needs is sent to Google. Everything else stays here.
+*
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!src/**
+!demo/**
+**/__pycache__
+**/.DS_Store

@@ -49,7 +49,6 @@ dependencies = [
     { name = "pillow-heif" },
     { name = "protobuf" },
     { name = "python-multipart" },
-    { name = "sentence-transformers" },
     { name = "sentencepiece" },
     { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux'" },
     { name = "torch", version = "2.16.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'linux'" },
@@ -60,6 +59,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "pytest" },
+    { name = "sentence-transformers" },
 ]
 
 [package.metadata]
@@ -71,7 +71,6 @@ requires-dist = [
     { name = "pillow-heif", specifier = ">=1.9.0" },
     { name = "protobuf", specifier = ">=7.37.1" },
     { name = "python-multipart", specifier = ">=0.0.37" },
-    { name = "sentence-transformers", specifier = ">=6.3.0" },
     { name = "sentencepiece", specifier = ">=0.2.3" },
     { name = "torch", marker = "sys_platform != 'linux'", specifier = ">=2.16.0" },
     { name = "torch", marker = "sys_platform == 'linux'", specifier = ">=2.16.0", index = "https://download.pytorch.org/whl/cpu" },
@@ -80,7 +79,10 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=9.2.0" }]
+dev = [
+    { name = "pytest", specifier = ">=9.2.0" },
+    { name = "sentence-transformers", specifier = ">=6.3.0" },
+]
 
 [[package]]
 name = "click"

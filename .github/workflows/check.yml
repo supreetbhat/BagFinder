@@ -22,3 +22,20 @@ jobs:
           key: siglip2-base-patch16-224
       - run: uv sync --locked
       - run: ./check
+
+  demo-package:  # builds the package for Google Cloud Run and sees if the demo starts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: docker build -t demo .
+      - run: docker run -d --name demo --memory 4g --cpus 2 -p 8080:8080 demo
+      - name: Start a visit and search
+        run: |
+          curl --silent --output /dev/null --retry 40 --retry-delay 3 --retry-all-errors --fail http://localhost:8080/demo
+          curl --silent --output /dev/null --cookie-jar jar --data role=passenger http://localhost:8080/demo
+          curl --silent --fail --cookie jar --form-string "text=roter Koffer" --form "lost_on=$(date -d '-7 days' +%F)" http://localhost:8080/ | grep "found on"
+          docker stats --no-stream demo
+          docker image ls demo
+      - if: failure()
+        run: docker logs demo
