@@ -1,0 +1,24 @@
+# Runs all tests on GitHub after every push and for every pull request.
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/cache@v6.1.0  # keep the 1.4 GB model, so only the first run downloads it
+        with:
+          path: ~/.cache/huggingface
+          key: siglip2-base-patch16-224
+      - run: uv sync --locked
+      - run: ./check
