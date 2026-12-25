@@ -42,7 +42,7 @@ Among 500 bags, the slowest search took 0.22 seconds with small test photos and 
 **Did it reach my target?** I wanted the right bag in the top 5 for at least 80% of searches. Photo search does, with 95.2% (95.1% in the app, which hides weak matches). It falls to 75.8% when the background is removed, and text alone finds 7 of 10, so those two are not there yet.
 
 **How far to trust these numbers**
-- All photos of a test bag come from one video, so the background helps. That is why I also tested without it. Real passenger photos will probably do worse than 95.2%.
+- Every test bag has its own video. The 3 photos of one bag share the same background, while other bags usually have a different one. So the model can recognise the place and not only the bag. That is why I also tested without the background. Real passenger photos will probably do worse than 95.2%.
 - Ten descriptions are few. They were written while looking at the photo, and the German ones are AI translations.
 - The test with my own photos is the most realistic one, but it has only 3 items (2 backpacks and a cardboard box), and both photos show the same side.
 

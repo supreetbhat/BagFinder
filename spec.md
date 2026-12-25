@@ -46,7 +46,7 @@ Checked on 2026-12-25. The numbers are in `results.md`; every other point has a 
 The search photo must never be one of the photos already stored, or the test is cheating.
 
 Two results, always reported separately:
-- **Main test:** 500 CO3D bags. All photos of a bag come from one video, so the background can give the answer away. We test with normal photos and with the background removed.
+- **Main test:** 500 CO3D bags. Every bag has its own video: its photos share a background, and other bags usually have a different one. So the background can give the answer away. We test with normal photos and with the background removed.
 - **Reality check:** about 3 real bags photographed in different places. Too few for a percentage, so we report counts. Result: 3 of 3 in first place (2 backpacks and a cardboard box).
 
 ## Tools

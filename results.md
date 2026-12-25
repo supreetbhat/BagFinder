@@ -19,7 +19,7 @@ The 488 rows leave out 12 bags whose background cannot be removed (empty mask).
 **Speed on an M4 Pro:** about 26 ms to embed a photo with SigLIP 2, about 0.15 ms to rank.
 
 **How to read this**
-- Normal photos are too easy: all photos of a bag come from one video, so the background helps.
+- Normal photos are too easy: every bag has its own video, so its 3 photos share a background, while other bags usually have a different one. The model can recognise the place and not only the bag.
 - Background removed is partly too hard: some cut-outs are ragged.
 - Bags that fill less than 15% of the photo are found about 60% of the time, larger ones 76-79% (SigLIP 2, background removed).
 
@@ -125,7 +125,7 @@ slightly from the tables above. Searches: the 10 described bags, normal photos.
 | Photo | 10 of 10 | 0.22 s |
 | Photo + 2 x English text | 10 of 10 | 0.05 s |
 
-**Limits:** 10 bags, and the photos of a bag come from one video, so real passenger photos will do worse.
+**Limits:** 10 bags, and the photos of each bag share the background of that bag's own video, so real passenger photos will probably do worse.
 
 ## 2026-12-25: reality check with real items
 
